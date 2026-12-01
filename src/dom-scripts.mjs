@@ -95,7 +95,6 @@ function(filter, sel, viewportOnly, maxElements, includeShadow, includeSelectors
 
     const tag = el.tagName.toLowerCase();
     if (tag === 'input' && (el.type || '').toLowerCase() === 'hidden') continue;
-    if (el.closest && el.closest('[aria-hidden="true"]')) continue;
 
     const style = getComputedStyle(el);
     if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) === 0) continue;
@@ -340,10 +339,8 @@ function(sel, mainOnly) {
     const main = document.querySelector('main, article, [role="main"]');
     if (main && (main.innerText || '').trim().length >= 80) {
       text = main.innerText;
-    } else if (document.body) {
-      const clone = document.body.cloneNode(true);
-      clone.querySelectorAll('nav, header, footer, aside, script, style, noscript, svg, [aria-hidden="true"]').forEach(n => n.remove());
-      text = clone.innerText || clone.textContent || document.body.innerText || '';
+    } else {
+      text = document.body?.innerText || '';
     }
   } else {
     text = document.body?.innerText || '';

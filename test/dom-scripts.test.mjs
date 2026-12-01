@@ -165,3 +165,38 @@ test('FILL_SCRIPT, SELECT_OPTION_SCRIPT, and CHECK_SCRIPT handle inputs, content
   assert.equal(checkRes.ok, true);
   assert.equal(checkRes.checked, true);
 });
+
+test('SNAPSHOT_SCRIPT keeps visible elements even under aria-hidden SPA root and PAGE_TEXT_SCRIPT uses live innerText', () => {
+  const visibleBtn = makeEl('button', { text: 'Apply Now' });
+  visibleBtn.closest = (q) => (q === '[aria-hidden="true"]' ? { tagName: 'DIV' } : null);
+
+  const sandbox = {
+    window: { innerWidth: 1280, innerHeight: 800 },
+    location: { href: 'https://spa.example.com/' },
+    CSS: { escape: (s) => s },
+    getComputedStyle: () => ({ display: 'flex', visibility: 'visible', opacity: '1' }),
+    document: {
+      title: 'SPA Page',
+      documentElement: { clientWidth: 1280, clientHeight: 800 },
+      body: { innerText: 'Visible body only' },
+      querySelector: () => null,
+      querySelectorAll: (q) => (q === '*' ? [] : [visibleBtn]),
+    },
+    WeakRef,
+    Map,
+    Set,
+    Array,
+    String,
+    Boolean,
+    Object,
+  };
+
+  const snapFn = vm.runInNewContext(`(${scripts.SNAPSHOT_SCRIPT})`, sandbox);
+  const snapRes = snapFn('interactive', null, true, 50, false, false);
+  assert.equal(snapRes.count, 1);
+  assert.equal(snapRes.elements[0].text, 'Apply Now');
+
+  const textFn = vm.runInNewContext(`(${scripts.PAGE_TEXT_SCRIPT})`, sandbox);
+  const textRes = textFn(null, true);
+  assert.equal(textRes.text, 'Visible body only');
+});

@@ -171,7 +171,7 @@ function createMockZenServer() {
         if (fn.includes('Element has zero size')) {
           return reply({ type: 'success', result: encodeBidiValue({ x: 10, y: 20, width: 200, height: 80 }) });
         }
-        if (fn.includes('document.body.cloneNode')) {
+        if (fn.includes("querySelector('main, article")) {
           return reply({
             type: 'success',
             result: encodeBidiValue({
