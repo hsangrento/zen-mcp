@@ -1,0 +1,45 @@
+{
+  "name": "zen-mcp",
+  "version": "2.0.0",
+  "description": "Token-efficient MCP server for Zen Browser automation via WebDriver BiDi",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "zen-mcp": "server.mjs"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "benchmark": "node test/token-benchmark.mjs",
+    "launch-zen:win": "powershell -ExecutionPolicy Bypass -File ./launch-zen.ps1",
+    "launch-zen:mac": "bash ./launch-zen.sh"
+  },
+  "keywords": [
+    "mcp",
+    "zen-browser",
+    "browser-automation",
+    "webdriver-bidi",
+    "claude",
+    "ai-agent",
+    "model-context-protocol"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hsangrento/zen-mcp.git"
+  },
+  "homepage": "https://github.com/hsangrento/zen-mcp",
+  "files": [
+    "server.mjs",
+    "src/",
+    "launch-zen.ps1",
+    "launch-zen.sh",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "ws": "^8.20.0"
+  }
+}

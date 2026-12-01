@@ -1,0 +1,36 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.hsangrento/zen-mcp",
+  "description": "Token-efficient MCP server for Zen Browser automation via WebDriver BiDi",
+  "repository": {
+    "url": "https://github.com/hsangrento/zen-mcp",
+    "source": "github"
+  },
+  "version": "2.0.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "zen-mcp",
+      "version": "2.0.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "description": "Zen Browser remote debugging host (default: 127.0.0.1)",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false,
+          "name": "ZEN_HOST"
+        },
+        {
+          "description": "Zen Browser remote debugging port (default: 9222)",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false,
+          "name": "ZEN_DEBUG_PORT"
+        }
+      ]
+    }
+  ]
+}
