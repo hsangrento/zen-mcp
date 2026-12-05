@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test test/bidi.test.mjs test/dom-scripts.test.mjs test/formatters.test.mjs test/mcp-integration.test.mjs",
     "benchmark": "node test/token-benchmark.mjs",
     "launch-zen:win": "powershell -ExecutionPolicy Bypass -File ./launch-zen.ps1",
     "launch-zen:mac": "bash ./launch-zen.sh"
