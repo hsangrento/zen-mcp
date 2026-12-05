@@ -133,9 +133,12 @@ function(filter, sel, viewportOnly, maxElements, includeShadow, includeSelectors
 
     let label = '';
     if (['input', 'textarea', 'select'].includes(tag)) {
-      label = el.closest('label')?.textContent?.trim()?.substring(0, 80)
-        || (el.id && document.querySelector('label[for="' + el.id.replace(/"/g, '\\\\"') + '"]')?.textContent?.trim()?.substring(0, 80))
-        || '';
+      const escAttr = (s) => (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(s) : String(s).replace(/\\\\/g, '\\\\\\\\').replace(/"/g, '\\\\"'));
+      let forLabel = '';
+      if (el.id) {
+        try { forLabel = document.querySelector('label[for="' + escAttr(el.id) + '"]')?.textContent?.trim()?.substring(0, 80) || ''; } catch {}
+      }
+      label = el.closest('label')?.textContent?.trim()?.substring(0, 80) || forLabel;
       if (label) info.label = label;
       if (el.placeholder) info.placeholder = el.placeholder.substring(0, 60);
       if (el.value !== undefined && el.value !== '' && el.type !== 'password') {
@@ -175,7 +178,7 @@ function(ref, sel, synthetic) {
   const found = resolveEl(ref, sel);
   if (found.error) return found;
   const el = found.el;
-  if (el.disabled) return { error: 'Element is disabled' };
+  if (el.disabled || el.getAttribute('aria-disabled') === 'true') return { error: 'Element is disabled' };
   el.scrollIntoView({ block: 'center', inline: 'center' });
   const rect = el.getBoundingClientRect();
   const tag = el.tagName.toLowerCase();
@@ -274,7 +277,16 @@ export const FORM_FIELDS_SCRIPT = `
 function(includeHidden, includeOptions, maxOptions) {
   const store = window.__zenRefs || new Map();
   window.__zenRefs = store;
-  let refCounter = store.size;
+  const existingRefs = new Map();
+  let maxRefNum = 0;
+  for (const [k, v] of store.entries()) {
+    const num = parseInt(String(k).replace(/^e/, ''), 10);
+    if (!Number.isNaN(num) && num > maxRefNum) maxRefNum = num;
+    const deref = v && typeof v.deref === 'function' ? v.deref() : v;
+    if (deref && deref.isConnected) existingRefs.set(deref, k);
+  }
+  let refCounter = maxRefNum;
+  const escAttr = (s) => (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(s) : String(s).replace(/\\\\/g, '\\\\\\\\').replace(/"/g, '\\\\"'));
   const fields = [];
   const els = document.querySelectorAll('input, textarea, select');
 
@@ -287,14 +299,21 @@ function(includeHidden, includeOptions, maxOptions) {
     const hidden = type === 'hidden' || style.display === 'none' || style.visibility === 'hidden' || (rect.width === 0 && rect.height === 0);
     if (hidden && !includeHidden) continue;
 
-    const ref = 'e' + (++refCounter);
-    store.set(ref, typeof WeakRef === 'function' ? new WeakRef(el) : el);
+    let ref = existingRefs.get(el);
+    if (!ref) {
+      ref = 'e' + (++refCounter);
+      store.set(ref, typeof WeakRef === 'function' ? new WeakRef(el) : el);
+      existingRefs.set(el, ref);
+    }
 
+    let forLabel = '';
+    if (el.id) {
+      try { forLabel = document.querySelector('label[for="' + escAttr(el.id) + '"]')?.textContent?.trim()?.substring(0, 80) || ''; } catch {}
+    }
     const label = el.closest('label')?.textContent?.trim()?.substring(0, 80)
-      || (el.id && document.querySelector('label[for="' + el.id.replace(/"/g, '\\\\"') + '"]')?.textContent?.trim()?.substring(0, 80))
+      || forLabel
       || el.getAttribute('aria-label')?.trim()?.substring(0, 80)
       || '';
-
     const item = { ref, tag };
     if (tag === 'input' && type) item.type = type;
     if (el.name) item.name = el.name;

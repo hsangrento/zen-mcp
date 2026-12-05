@@ -64,6 +64,7 @@ export class BiDiClient {
     this.wsUrl = options.wsUrl ?? `ws://${this.host}:${this.port}/session`;
     this.maxReconnectAttempts = options.maxReconnectAttempts ?? 3;
     this.reconnectBaseDelay = options.reconnectBaseDelay ?? 1000;
+    this.connectTimeout = options.connectTimeout ?? 10000;
     this.logger = options.logger ?? ((...args) => console.error('[zen-mcp]', ...args));
 
     this.ws = null;
@@ -98,12 +99,20 @@ export class BiDiClient {
     return new Promise((resolve, reject) => {
       const ws = new WebSocket(this.wsUrl);
       let settled = false;
+      const connectTimer = setTimeout(() => {
+        try { ws.terminate(); } catch {}
+        done(reject, new ConnectionError(
+          `Timed out connecting to Zen Browser at ${this.wsUrl} after ${this.connectTimeout}ms\n` +
+          `Start Zen with:\n  ${getLaunchHint(this.port)}`
+        ));
+      }, this.connectTimeout);
+      if (connectTimer.unref) connectTimer.unref();
       const done = (fn, val) => {
         if (settled) return;
         settled = true;
+        clearTimeout(connectTimer);
         fn(val);
       };
-
       ws.on('open', async () => {
         this.logger('WebSocket connected');
         this.ws = ws;
@@ -147,6 +156,10 @@ export class BiDiClient {
     this.sessionId = resp.sessionId;
     this.logger('Session created:', this.sessionId);
 
+    try {
+      await this.send('session.subscribe', { events: ['browsingContext.contextDestroyed'] }, 3000);
+    } catch {}
+
     const tree = await this.send('browsingContext.getTree', {});
     if (tree.contexts?.length > 0) {
       if (!this.currentContext || !tree.contexts.some((c) => c.context === this.currentContext)) {
@@ -156,7 +169,10 @@ export class BiDiClient {
   }
 
   async _endZombieSession() {
-    try { this.ws?.close(); } catch {}
+    if (this.ws) {
+      this.ws.removeAllListeners('close');
+      try { this.ws.close(); } catch {}
+    }
     this.ws = null;
     this.sessionId = null;
     this.pending.clear();
@@ -165,12 +181,28 @@ export class BiDiClient {
 
     return new Promise((resolve, reject) => {
       const ws = new WebSocket(this.wsUrl);
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        try { ws.terminate(); } catch {}
+        reject(new ConnectionError(
+          `Zombie recovery timed out. Restart Zen:\n  ${getRestartHint(this.port)}`
+        ));
+      }, this.connectTimeout);
+      if (timer.unref) timer.unref();
       ws.on('open', () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
         this.ws = ws;
         this._setupListeners(ws);
         resolve();
       });
       ws.on('error', () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
         reject(new ConnectionError(
           `Zombie recovery failed. Restart Zen:\n  ${getRestartHint(this.port)}`
         ));
@@ -196,6 +228,10 @@ export class BiDiClient {
             reject(new Error(errMsg));
           } else {
             resolve(msg.result);
+          }
+        } else if (msg.type === 'event' && msg.method === 'browsingContext.contextDestroyed') {
+          if (msg.params?.context && msg.params.context === this.currentContext) {
+            this.currentContext = null;
           }
         }
       } catch (err) {
@@ -389,11 +425,14 @@ export class BiDiClient {
     const ctx = await this.getActiveContext();
     const keyMap = {
       Enter: '\uE006', Tab: '\uE004', Escape: '\uE00C',
-      Backspace: '\uE003', Delete: '\uE017', Space: ' ',
+      Backspace: '\uE003', Delete: '\uE017', Insert: '\uE016', Space: ' ',
       ArrowUp: '\uE013', ArrowDown: '\uE015',
       ArrowLeft: '\uE012', ArrowRight: '\uE014',
       Home: '\uE011', End: '\uE010',
       PageUp: '\uE00E', PageDown: '\uE00F',
+      F1: '\uE031', F2: '\uE032', F3: '\uE033', F4: '\uE034',
+      F5: '\uE035', F6: '\uE036', F7: '\uE037', F8: '\uE038',
+      F9: '\uE039', F10: '\uE03A', F11: '\uE03B', F12: '\uE03C',
     };
     const modMap = {
       ctrl: '\uE009', shift: '\uE008', alt: '\uE00A', meta: '\uE03D',

@@ -7,7 +7,6 @@ RUN npm install --omit=dev
 
 COPY server.mjs ./
 COPY src ./src
-COPY launch-zen.sh ./
 COPY README.md ./
 
 ENV ZEN_HOST=127.0.0.1

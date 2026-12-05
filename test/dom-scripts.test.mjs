@@ -200,3 +200,54 @@ test('SNAPSHOT_SCRIPT keeps visible elements even under aria-hidden SPA root and
   const textRes = textFn(null, true);
   assert.equal(textRes.text, 'Visible body only');
 });
+
+test('SNAPSHOT_SCRIPT and FORM_FIELDS_SCRIPT safely escape special label[for] IDs and dedup form refs', () => {
+  const weirdInput = makeEl('input', { type: 'text', id: 'foo\\bar"baz', name: 'weird' });
+  const ariaDisabledBtn = makeEl('button', { text: 'Locked', attrs: { 'aria-disabled': 'true' } });
+  const labelEl = { textContent: 'Weird Label' };
+  const seenSelectors = [];
+
+  const sandbox = {
+    window: { innerWidth: 1280, innerHeight: 800 },
+    location: { href: 'https://test.local/form' },
+    CSS: { escape: (s) => s.replace(/([\\"])/g, '\\$1') },
+    getComputedStyle: () => ({ display: 'block', visibility: 'visible', opacity: '1' }),
+    document: {
+      title: 'Form',
+      documentElement: { clientWidth: 1280, clientHeight: 800 },
+      querySelector: (s) => {
+        seenSelectors.push(s);
+        if (s === 'label[for="foo\\\\bar\\"baz"]') return labelEl;
+        return null;
+      },
+      querySelectorAll: () => [weirdInput, ariaDisabledBtn],
+    },
+    WeakRef,
+    Map,
+    Set,
+    Array,
+    String,
+    Boolean,
+    Number,
+    Object,
+    parseInt,
+  };
+
+  const snapFn = vm.runInNewContext(`(${scripts.SNAPSHOT_SCRIPT})`, sandbox);
+  const snapRes = snapFn('interactive', null, true, 50, false, false);
+  assert.equal(snapRes.elements[0].label, 'Weird Label');
+  assert.equal(snapRes.elements[1].disabled, true);
+
+  const clickFn = vm.runInNewContext(`(${scripts.CLICK_PREP_SCRIPT})`, sandbox);
+  const clickDisabled = clickFn('e2', null, false);
+  assert.match(clickDisabled.error, /disabled/i);
+
+  sandbox.document.querySelectorAll = () => [weirdInput];
+  const formFn = vm.runInNewContext(`(${scripts.FORM_FIELDS_SCRIPT})`, sandbox);
+  const first = formFn(false, false, 15);
+  const second = formFn(false, false, 15);
+  assert.equal(first[0].ref, 'e1');
+  assert.equal(second[0].ref, 'e1');
+  assert.equal(sandbox.window.__zenRefs.size, 2);
+  assert.ok(seenSelectors.some((s) => s.includes('foo\\\\bar\\"baz')));
+});

@@ -50,6 +50,9 @@ function createMockZenServer() {
       if (msg.method === 'session.new') {
         return reply({ sessionId: 'mock-session-1' });
       }
+      if (msg.method === 'session.subscribe') {
+        return reply({});
+      }
       if (msg.method === 'session.end') {
         state.sessionEnded = true;
         return reply({});
@@ -237,8 +240,10 @@ test('Full MCP stdio E2E workflow: low-token snapshots, diff, refs, batch, error
 
     const { tools } = await client.listTools();
     assert.ok(tools.length >= 20);
-    assert.ok(tools.some((t) => t.name === 'zen_batch'));
-
+    const batchTool = tools.find((t) => t.name === 'zen_batch');
+    assert.ok(batchTool);
+    const stepProps = batchTool.inputSchema.properties.steps.items.properties;
+    assert.ok(stepProps.wait && stepProps.submit && stepProps.synthetic && stepProps.state);
     const pagesRes = await client.callTool({ name: 'zen_list_pages', arguments: { query: 'Guide' } });
     assert.match(pagesRes.content[0].text, /\[1\]  Zen Guide \| https:\/\/docs\.example\.com\/guide/);
     assert.doesNotMatch(pagesRes.content[0].text, /App Login/);

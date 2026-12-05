@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createRequire } from 'node:module';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import {
@@ -9,7 +10,8 @@ import { BiDiClient } from './src/bidi.mjs';
 import { getConfig, getLaunchHint } from './src/platform.mjs';
 import { createToolHandler, TOOLS } from './src/tools.mjs';
 
-const VERSION = '2.0.0';
+const require = createRequire(import.meta.url);
+const { version: VERSION } = require('./package.json');
 const config = getConfig();
 const bidi = new BiDiClient({ host: config.host, port: config.port, wsUrl: config.wsUrl });
 const handleTool = createToolHandler(bidi);
@@ -38,7 +40,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 });
 
 let shuttingDown = false;
-async function gracefulShutdown(reason) {
+async function gracefulShutdown(reason, exitCode = 0) {
   if (shuttingDown) return;
   shuttingDown = true;
   console.error(`[zen-mcp] Shutting down (${reason})...`);
@@ -47,7 +49,7 @@ async function gracefulShutdown(reason) {
   } catch (e) {
     console.error('[zen-mcp] Cleanup error:', e.message);
   }
-  process.exit(0);
+  process.exit(exitCode);
 }
 
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
@@ -55,10 +57,17 @@ process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 if (process.platform !== 'win32') {
   process.on('SIGHUP', () => gracefulShutdown('SIGHUP'));
 }
+process.on('unhandledRejection', (err) => {
+  console.error('[zen-mcp] Unhandled rejection:', err);
+  gracefulShutdown('unhandledRejection', 1);
+});
+process.on('uncaughtException', (err) => {
+  console.error('[zen-mcp] Uncaught exception:', err);
+  gracefulShutdown('uncaughtException', 1);
+});
 
 process.stdin.on('end', () => gracefulShutdown('stdin-end'));
 process.stdin.on('close', () => gracefulShutdown('stdin-close'));
-
 const transport = new StdioServerTransport();
 transport.onclose = () => gracefulShutdown('transport-close');
 
