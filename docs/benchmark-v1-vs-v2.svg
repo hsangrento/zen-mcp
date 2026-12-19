@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 560" width="920" height="560" role="img" aria-label="zen-mcp v1 to v2 Payload Compression Telemetry">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    </style>
+    <pattern id="hatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(255,255,255,0.05)" stroke-width="2"/>
+    </pattern>
+  </defs>
+
+  <!-- Obsidian Surface (elevation declared once via border, no shadow) -->
+  <rect x="0" y="0" width="920" height="560" rx="12" fill="#0B0D11"/>
+  <rect x="0.75" y="0.75" width="918.5" height="558.5" rx="12" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1.5"/>
+
+  <!-- Direct Heading (Impeccable rule: NO kicker/eyebrow above heading) -->
+  <text x="40" y="52" font-size="24" font-weight="700" fill="#F4F4F0" letter-spacing="-0.03em" class="sans">Payload compression: v1 to v2</text>
+  <text x="40" y="76" font-size="13" fill="#8C95A6" class="sans">Deterministic comparison of LLM context characters returned across four core browser inspection calls.</text>
+
+  <!-- Right-side compact summary readout (aligned to title baseline, not a cliché card grid) -->
+  <text x="880" y="52" text-anchor="end" font-size="26" font-weight="700" fill="#A3E635" letter-spacing="-0.02em" class="mono">−94.4%</text>
+  <text x="880" y="72" text-anchor="end" font-size="11.5" fill="#8C95A6" class="mono">127,551 → 7,080 chars (18.0×)</text>
+
+  <!-- Proportional Context-Window Strip (The visual shock of 100% -> 5.6%) -->
+  <text x="40" y="114" font-size="11" font-weight="600" fill="#C4CAD4" class="sans">Combined 4-call footprint</text>
+  <text x="880" y="114" text-anchor="end" font-size="11" fill="#8C95A6" class="mono">5.6% retained · 94.4% eliminated (120,471 chars)</text>
+
+  <!-- Full 100% v1 footprint with subtle technical hatch for eliminated volume -->
+  <rect x="40" y="126" width="840" height="38" rx="6" fill="#141821" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>
+  <rect x="87" y="127" width="792" height="36" rx="4" fill="url(#hatch)"/>
+  <!-- 5.6% v2 retained solid chartreuse block -->
+  <rect x="41" y="127" width="47" height="36" rx="5" fill="#A3E635"/>
+  <text x="63.5" y="149" text-anchor="middle" font-size="11" font-weight="800" fill="#0B0D11" class="mono">v2</text>
+  <text x="101" y="149" font-size="11.5" fill="#9AA3B2" class="mono">← 120,471 chars removed from LLM context window (v1 upstream JSON overhead)</text>
+
+  <!-- Subtle divider + series key -->
+  <line x1="40" y1="186" x2="880" y2="186" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <text x="40" y="212" font-size="11" font-weight="600" fill="#9AA3B2" class="sans">Scenario breakdown</text>
+  <rect x="236" y="203" width="10" height="10" rx="2" fill="#2A303E"/>
+  <text x="252" y="212" font-size="11" fill="#8C95A6" class="mono">v1 upstream (sh6drack/zen-mcp)</text>
+  <rect x="466" y="203" width="10" height="10" rx="2" fill="#A3E635"/>
+  <text x="482" y="212" font-size="11" fill="#BEF264" class="mono">v2 modular (hsangrento/zen-mcp)</text>
+
+  <line x1="236" y1="224" x2="236" y2="484" stroke="rgba(255,255,255,0.18)" stroke-width="1"/><text x="236" y="504" text-anchor="middle" font-size="10.5" fill="#717887" class="mono">0</text><line x1="342" y1="224" x2="342" y2="484" stroke="rgba(255,255,255,0.06)" stroke-width="1"/><text x="342" y="504" text-anchor="middle" font-size="10.5" fill="#717887" class="mono">10k</text><line x1="449" y1="224" x2="449" y2="484" stroke="rgba(255,255,255,0.06)" stroke-width="1"/><text x="449" y="504" text-anchor="middle" font-size="10.5" fill="#717887" class="mono">20k</text><line x1="555" y1="224" x2="555" y2="484" stroke="rgba(255,255,255,0.06)" stroke-width="1"/><text x="555" y="504" text-anchor="middle" font-size="10.5" fill="#717887" class="mono">30k</text><line x1="662" y1="224" x2="662" y2="484" stroke="rgba(255,255,255,0.06)" stroke-width="1"/><text x="662" y="504" text-anchor="middle" font-size="10.5" fill="#717887" class="mono">40k</text><line x1="768" y1="224" x2="768" y2="484" stroke="rgba(255,255,255,0.06)" stroke-width="1"/><text x="768" y="504" text-anchor="middle" font-size="10.5" fill="#717887" class="mono">50k</text>
+  
+      <text x="40" y="254" font-size="13.5" font-weight="600" fill="#F4F4F0" class="sans">Page Snapshot</text>
+      <text x="40" y="271" font-size="11" fill="#7D8596" class="sans">250 DOM nodes</text>
+
+      <!-- v1 baseline track -->
+      <rect x="236" y="242" width="499" height="12" rx="2" fill="#2A303E"/>
+      <text x="745" y="252" font-size="11" fill="#8C95A6" class="mono">46,918</text>
+
+      <!-- v2 signal bar -->
+      <rect x="236" y="260" width="43" height="12" rx="2" fill="#A3E635"/>
+      <text x="289" y="270" font-size="11.5" font-weight="700" fill="#BEF264" class="mono">4,030</text>
+
+      <!-- Right column: factor + percent -->
+      <text x="880" y="255" text-anchor="end" font-size="13.5" font-weight="700" fill="#A3E635" class="mono">-91.4%</text>
+      <text x="880" y="271" text-anchor="end" font-size="10.5" fill="#7D8596" class="mono">11.6× smaller</text>
+    <line x1="40" y1="286" x2="880" y2="286" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+      <text x="40" y="316" font-size="13.5" font-weight="600" fill="#F4F4F0" class="sans">Post-Click Update</text>
+      <text x="40" y="333" font-size="11" fill="#7D8596" class="sans">diff=true delta</text>
+
+      <!-- v1 baseline track -->
+      <rect x="236" y="304" width="499" height="12" rx="2" fill="#2A303E"/>
+      <text x="745" y="314" font-size="11" fill="#8C95A6" class="mono">46,918</text>
+
+      <!-- v2 signal bar -->
+      <rect x="236" y="322" width="4" height="12" rx="2" fill="#A3E635"/>
+      <text x="250" y="332" font-size="11.5" font-weight="700" fill="#BEF264" class="mono">75</text>
+
+      <!-- Right column: factor + percent -->
+      <text x="880" y="317" text-anchor="end" font-size="13.5" font-weight="700" fill="#A3E635" class="mono">-99.8%</text>
+      <text x="880" y="333" text-anchor="end" font-size="10.5" fill="#7D8596" class="mono">626× smaller</text>
+    <line x1="40" y1="348" x2="880" y2="348" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+      <text x="40" y="378" font-size="13.5" font-weight="600" fill="#F4F4F0" class="sans">Form Fields</text>
+      <text x="40" y="395" font-size="11" fill="#7D8596" class="sans">12 hidden + 195 opts</text>
+
+      <!-- v1 baseline track -->
+      <rect x="236" y="366" width="260" height="12" rx="2" fill="#2A303E"/>
+      <text x="506" y="376" font-size="11" fill="#8C95A6" class="mono">24,434</text>
+
+      <!-- v2 signal bar -->
+      <rect x="236" y="384" width="4" height="12" rx="2" fill="#A3E635"/>
+      <text x="250" y="394" font-size="11.5" font-weight="700" fill="#BEF264" class="mono">58</text>
+
+      <!-- Right column: factor + percent -->
+      <text x="880" y="379" text-anchor="end" font-size="13.5" font-weight="700" fill="#A3E635" class="mono">-99.8%</text>
+      <text x="880" y="395" text-anchor="end" font-size="10.5" fill="#7D8596" class="mono">421× smaller</text>
+    <line x1="40" y1="410" x2="880" y2="410" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+      <text x="40" y="440" font-size="13.5" font-weight="600" fill="#F4F4F0" class="sans">Tab List</text>
+      <text x="40" y="457" font-size="11" fill="#7D8596" class="sans">50 open tabs</text>
+
+      <!-- v1 baseline track -->
+      <rect x="236" y="428" width="99" height="12" rx="2" fill="#2A303E"/>
+      <text x="345" y="438" font-size="11" fill="#8C95A6" class="mono">9,281</text>
+
+      <!-- v2 signal bar -->
+      <rect x="236" y="446" width="31" height="12" rx="2" fill="#A3E635"/>
+      <text x="277" y="456" font-size="11.5" font-weight="700" fill="#BEF264" class="mono">2,917</text>
+
+      <!-- Right column: factor + percent -->
+      <text x="880" y="441" text-anchor="end" font-size="13.5" font-weight="700" fill="#A3E635" class="mono">-68.6%</text>
+      <text x="880" y="457" text-anchor="end" font-size="10.5" fill="#7D8596" class="mono">3.2× smaller</text>
+    
+
+  <!-- Footer -->
+  <line x1="40" y1="522" x2="880" y2="522" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+  <text x="40" y="542" font-size="10.5" fill="#646C7A" class="mono">npm run benchmark · test/token-benchmark.mjs · shared 0–50,000 char scale</text>
+  <text x="880" y="542" text-anchor="end" font-size="10.5" fill="#646C7A" class="sans">hsangrento/zen-mcp · v2.0</text>
+</svg>

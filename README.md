@@ -14,11 +14,9 @@ No Playwright. No Selenium. No browser drivers.
 
 ## Benchmark: v1 vs v2 LLM Payload Size
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/benchmark-v1-vs-v2-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./docs/benchmark-v1-vs-v2-light.svg">
-  <img alt="zen-mcp v1 vs v2 LLM Payload Reduction Benchmark (-94.4% total)" src="./docs/benchmark-v1-vs-v2-light.svg" width="880">
-</picture>
+<p align="center">
+  <img alt="zen-mcp v1 vs v2 LLM Payload Compression Benchmark (-94.4% total, 127,551 to 7,080 chars)" src="./docs/benchmark-v1-vs-v2.svg" width="900">
+</p>
 
 Measured deterministically via `npm run benchmark` (`test/token-benchmark.mjs` — synthetic payload comparison comparing upstream v1 JSON responses against v2 compact formatters):
 
