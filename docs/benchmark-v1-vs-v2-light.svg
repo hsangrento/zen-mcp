@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-label="zen-mcp v1 vs v2 LLM payload reduction benchmark">
+  <rect width="920" height="420" fill="#faf9f6"/>
+  <rect x="0.75" y="0.75" width="918.5" height="418.5" fill="none" stroke="#e4e1d8" stroke-width="1.5"/>
+
+  <!-- Editorial top rule -->
+  <line x1="40" y1="28" x2="112" y2="28" stroke="#bf4520" stroke-width="3"/>
+
+  <!-- Title & Subtitle -->
+  <text x="40" y="58" fill="#1e222b" font-family="Georgia, 'Times New Roman', serif" font-size="23" font-weight="700" letter-spacing="-0.3">zen-mcp: LLM Payload Reduction (v1 vs v2)</text>
+  <text x="40" y="80" fill="#5c6270" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5">Character payload per MCP tool response across 4 synthetic scenarios · Lower is better</text>
+
+  <!-- Focal KPI (top-right, restrained editorial typography — no neon box) -->
+  <text x="880" y="54" text-anchor="end" fill="#bf4520" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="700">-94.4%</text>
+  <text x="880" y="74" text-anchor="end" fill="#5c6270" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">127,551 → 7,080 chars total</text>
+
+  <!-- Minimal inline legend -->
+  <circle cx="46" cy="108" r="5" fill="#faf9f6" stroke="#7d8391" stroke-width="2"/>
+  <text x="58" y="112" fill="#5c6270" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5">Upstream v1 (sh6drack/zen-mcp JSON)</text>
+  <circle cx="308" cy="108" r="5.5" fill="#bf4520"/>
+  <text x="321" y="112" fill="#1e222b" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Re-architected v2 (hsangrento/zen-mcp @ref + diff)</text>
+
+  <!-- Axis baseline & vertical hairline grid (x = 270 to 770 -> width 500px for 50,000 chars => 0.01 px/char) -->
+  <line x1="40" y1="128" x2="880" y2="128" stroke="#dcd8ce" stroke-width="1"/>
+
+  <g stroke="#ece9e1" stroke-width="1">
+    <line x1="270" y1="138" x2="270" y2="352"/>
+    <line x1="370" y1="138" x2="370" y2="352"/>
+    <line x1="470" y1="138" x2="470" y2="352"/>
+    <line x1="570" y1="138" x2="570" y2="352"/>
+    <line x1="670" y1="138" x2="670" y2="352"/>
+    <line x1="770" y1="138" x2="770" y2="352"/>
+  </g>
+
+  <!-- Axis tick labels -->
+  <g fill="#848a96" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" text-anchor="middle">
+    <text x="270" y="368">0</text>
+    <text x="370" y="368">10k</text>
+    <text x="470" y="368">20k</text>
+    <text x="570" y="368">30k</text>
+    <text x="670" y="368">40k</text>
+    <text x="770" y="368">50k chars</text>
+  </g>
+
+  <!-- Delta column header -->
+  <text x="880" y="146" text-anchor="end" fill="#848a96" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="0.8">REDUCTION</text>
+
+  <!-- Row 1: Page Snapshot (46,918 -> 4,030) | x1 = 739.2, x2 = 310.3 | y = 176 -->
+  <text x="40" y="172" fill="#1e222b" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600">Page Snapshot</text>
+  <text x="40" y="189" fill="#7d8391" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">250 DOM nodes → viewport @ref</text>
+  <line x1="316" y1="176" x2="733" y2="176" stroke="#2d3142" stroke-width="2" stroke-opacity="0.28"/>
+  <polyline points="325,171 317,176 325,181" fill="none" stroke="#bf4520" stroke-width="1.6"/>
+  <circle cx="739.2" cy="176" r="5.5" fill="#faf9f6" stroke="#7d8391" stroke-width="2.2"/>
+  <text x="739.2" y="163" text-anchor="middle" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">46,918</text>
+  <circle cx="310.3" cy="176" r="6" fill="#bf4520"/>
+  <text x="310.3" y="163" text-anchor="middle" fill="#bf4520" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700">4,030</text>
+  <text x="880" y="181" text-anchor="end" fill="#1e222b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700">-91.4%</text>
+
+  <line x1="40" y1="204" x2="880" y2="204" stroke="#efede6" stroke-width="1"/>
+
+  <!-- Row 2: Post-Click Diff (46,918 -> 75) | x1 = 739.2, x2 = 270.8 | y = 232 -->
+  <text x="40" y="228" fill="#1e222b" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600">Post-Click Update</text>
+  <text x="40" y="245" fill="#7d8391" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Full re-snapshot → diff=true</text>
+  <line x1="277" y1="232" x2="733" y2="232" stroke="#2d3142" stroke-width="2" stroke-opacity="0.28"/>
+  <polyline points="286,227 278,232 286,237" fill="none" stroke="#bf4520" stroke-width="1.6"/>
+  <circle cx="739.2" cy="232" r="5.5" fill="#faf9f6" stroke="#7d8391" stroke-width="2.2"/>
+  <text x="739.2" y="219" text-anchor="middle" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">46,918</text>
+  <circle cx="270.8" cy="232" r="6" fill="#bf4520"/>
+  <text x="275" y="219" text-anchor="start" fill="#bf4520" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700">75</text>
+  <text x="880" y="237" text-anchor="end" fill="#bf4520" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700">-99.8%</text>
+
+  <line x1="40" y1="260" x2="880" y2="260" stroke="#efede6" stroke-width="1"/>
+
+  <!-- Row 3: Form Fields (24,434 -> 58) | x1 = 514.3, x2 = 270.6 | y = 288 -->
+  <text x="40" y="284" fill="#1e222b" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600">Form Fields</text>
+  <text x="40" y="301" fill="#7d8391" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">12 hidden + 195-option select</text>
+  <line x1="277" y1="288" x2="508" y2="288" stroke="#2d3142" stroke-width="2" stroke-opacity="0.28"/>
+  <polyline points="286,283 278,288 286,293" fill="none" stroke="#bf4520" stroke-width="1.6"/>
+  <circle cx="514.3" cy="288" r="5.5" fill="#faf9f6" stroke="#7d8391" stroke-width="2.2"/>
+  <text x="514.3" y="275" text-anchor="middle" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">24,434</text>
+  <circle cx="270.6" cy="288" r="6" fill="#bf4520"/>
+  <text x="275" y="275" text-anchor="start" fill="#bf4520" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700">58</text>
+  <text x="880" y="293" text-anchor="end" fill="#bf4520" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700">-99.8%</text>
+
+  <line x1="40" y1="316" x2="880" y2="316" stroke="#efede6" stroke-width="1"/>
+
+  <!-- Row 4: Tab List (9,281 -> 2,917) | x1 = 362.8, x2 = 299.2 | y = 340 -->
+  <text x="40" y="336" fill="#1e222b" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600">Tab List</text>
+  <text x="40" y="352" fill="#7d8391" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">50 open browser tabs</text>
+  <line x1="305" y1="340" x2="357" y2="340" stroke="#2d3142" stroke-width="2" stroke-opacity="0.28"/>
+  <polyline points="313,335 305,340 313,345" fill="none" stroke="#bf4520" stroke-width="1.6"/>
+  <circle cx="362.8" cy="340" r="5.5" fill="#faf9f6" stroke="#7d8391" stroke-width="2.2"/>
+  <text x="362.8" y="328" text-anchor="middle" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">9,281</text>
+  <circle cx="299.2" cy="340" r="6" fill="#bf4520"/>
+  <text x="299.2" y="328" text-anchor="middle" fill="#bf4520" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700">2,917</text>
+  <text x="880" y="345" text-anchor="end" fill="#1e222b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700">-68.6%</text>
+
+  <!-- Editorial source footer -->
+  <line x1="40" y1="384" x2="880" y2="384" stroke="#dcd8ce" stroke-width="1"/>
+  <text x="40" y="403" fill="#7d8391" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5">Source: npm run benchmark (test/token-benchmark.mjs) · 17/17 tests · CI 6/6 green (Ubuntu, Windows, macOS × Node 20/22)</text>
+  <text x="880" y="403" text-anchor="end" fill="#5c6270" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">github.com/hsangrento/zen-mcp</text>
+</svg>
