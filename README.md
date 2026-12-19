@@ -1,4 +1,4 @@
-# zen-mcp (v2.0)
+# zen-mcp (v1.1)
 
 [![CI](https://github.com/hsangrento/zen-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/hsangrento/zen-mcp/actions/workflows/ci.yml)
 [![Node.js](https://img.shields.io/badge/Node.js-20%20%7C%2022-339933?logo=node.js&logoColor=white)](https://nodejs.org)
@@ -8,7 +8,7 @@
 Token-efficient **Model Context Protocol (MCP)** server for **Zen Browser** automation over **W3C WebDriver BiDi (WebSocket)**.  
 No Playwright. No Selenium. No browser drivers.
 
-> **Upstream Credit & Evolution:** Re-architected as modular v2.0 building upon the [`sh6drack/zen-mcp`](https://github.com/sh6drack/zen-mcp) reference design — redesigned to cut LLM token consumption by **68.6% to 99.8%** across core inspection payloads (**-94.4% combined** in `npm run benchmark`), replace fragile CSS selectors with `WeakRef`-backed `@ref` handles + open Shadow DOM support, add cross-platform Windows/macOS/Linux lifecycle safety, and ship with a 17-test automated suite + 6-job CI matrix.
+> **Upstream Credit & Evolution:** Re-architected as modular v1.1 building upon the [`sh6drack/zen-mcp`](https://github.com/sh6drack/zen-mcp) reference design — redesigned to cut LLM token consumption by **68.6% to 99.8%** across core inspection payloads (**-94.4% combined** in `npm run benchmark`), replace fragile CSS selectors with `WeakRef`-backed `@ref` handles + open Shadow DOM support, add cross-platform Windows/macOS/Linux lifecycle safety, and ship with a 17-test automated suite + 6-job CI matrix.
 
 ---
 
