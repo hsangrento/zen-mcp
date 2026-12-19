@@ -1,18 +1,62 @@
-# zen-mcp
+# zen-mcp (v2.0)
 
-Token-efficient MCP server for **Zen Browser** automation over **WebDriver BiDi** (WebSocket). No Playwright, no Selenium, no browser drivers.
+[![CI](https://github.com/hsangrento/zen-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/hsangrento/zen-mcp/actions/workflows/ci.yml)
+[![Node.js](https://img.shields.io/badge/Node.js-20%20%7C%2022-339933?logo=node.js&logoColor=white)](https://nodejs.org)
+[![Protocol](https://img.shields.io/badge/Protocol-W3C%20WebDriver%20BiDi-58a6ff)](https://w3c.github.io/webdriver-bidi/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Built to dramatically cut LLM token and rate-limit consumption during browser automation while fixing selector, Windows lifecycle, and DOM interaction bugs.
+Token-efficient **Model Context Protocol (MCP)** server for **Zen Browser** automation over **W3C WebDriver BiDi (WebSocket)**.  
+No Playwright. No Selenium. No browser drivers.
 
-## What's New in v2.0
+> **Upstream Credit & Evolution:** Re-architected as modular v2.0 building upon the [`sh6drack/zen-mcp`](https://github.com/sh6drack/zen-mcp) reference design — redesigned to cut LLM token consumption by **68.6% to 99.8%** across core inspection payloads (**-94.4% combined** in `npm run benchmark`), replace fragile CSS selectors with `WeakRef`-backed `@ref` handles + open Shadow DOM support, add cross-platform Windows/macOS/Linux lifecycle safety, and ship with a 17-test automated suite + 6-job CI matrix.
 
-* **~85–90% lower token usage** via compact `@ref` snapshots (`[e1] btn "Sign in"`), viewport-first interactive filtering, incremental `diff=true` snapshots, bounded output caps, and compressed JPEG screenshots by default.
-* **Ref-based targeting (`e1`, `e2`, ...)** backed by in-page `WeakRef` registry — eliminates broken CSS selectors (`"button"`, unescaped `radix-:r1:` IDs) and works inside open Shadow DOM.
-* **Multi-step `zen_batch`** — execute navigate, wait, fill, click, press_key, scroll in **one MCP turn** with optional trailing compact/diff snapshot.
-* **Real BiDi pointer clicks** (`input.performActions`) with synthetic fallback, plus **`contenteditable`** support for modern editors.
-* **Single-call `zen_wait_for`** using an in-page `MutationObserver` (zero WebSocket polling loops).
-* **Cross-platform Windows/macOS/Linux support** — `launch-zen.ps1`, OS-aware hints, and clean `session.end` on `stdin` close to prevent Zen zombie sessions on Windows.
-* **Proper MCP error signaling** (`isError: true`) on missing elements, stale refs, JS exceptions, and timeouts.
+---
+
+## Benchmark: v1 vs v2 LLM Payload Size
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/benchmark-v1-vs-v2-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./docs/benchmark-v1-vs-v2-light.svg">
+  <img alt="zen-mcp v1 vs v2 LLM Payload Reduction Benchmark (-94.4% total)" src="./docs/benchmark-v1-vs-v2-light.svg" width="880">
+</picture>
+
+Measured deterministically via `npm run benchmark` (`test/token-benchmark.mjs` — synthetic payload comparison comparing upstream v1 JSON responses against v2 compact formatters):
+
+| Scenario | v1 (chars) | v2 (chars) | Reduction |
+|---|---:|---:|---:|
+| Page Snapshot (250 DOM nodes → viewport interactive) | 46,918 | 4,030 | **-91.4%** |
+| Post-Click Update (Full Re-Snapshot → `diff=true`) | 46,918 | 75 | **-99.8%** |
+| Form Fields (12 hidden + 195-option `<select>`) | 24,434 | 58 | **-99.8%** |
+| Tab List (50 open tabs) | 9,281 | 2,917 | **-68.6%** |
+| **Combined Total (4 scenarios)** | **127,551** | **7,080** | **-94.4%** |
+
+---
+
+## Architecture Comparison: `sh6drack/zen-mcp` (v1) vs `hsangrento/zen-mcp` (v2)
+
+```text
+MCP Client (Claude Code / Cursor / Antigravity)
+        │  JSON-RPC over stdio
+        ▼
+  zen-mcp v2 (modular ESM: server.mjs + src/{tools,bidi,dom-scripts,formatters,platform}.mjs)
+        │  W3C WebDriver BiDi (WebSocket, zero polling)
+        ▼
+  Zen Browser (--remote-debugging-port 9222)
+```
+
+| Capability | Upstream v1 (`sh6drack/zen-mcp`) | Re-architected v2 (`hsangrento/zen-mcp`) |
+|---|---|---|
+| **Codebase Structure** | Single monolithic `server.mjs` (1,095 lines) | Modular 6-file ESM architecture (`src/{bidi,dom-scripts,formatters,platform,tools}.mjs`) |
+| **Tools** | 20 tools | **21 tools** (`+zen_batch` multi-step single-turn execution) |
+| **DOM Inspection & Targeting** | Raw JSON + fragile CSS selectors | Compact `@ref` (`e1, e2...`), in-page `WeakRef` registry, open **Shadow DOM**, `diff=true`, viewport-first caps |
+| **Click & Rich Input** | Synthetic `el.click()` only | Real BiDi pointer click (`input.performActions`) + synthetic fallback + `contenteditable` support |
+| **Waiting (`zen_wait_for`)** | 250ms WebSocket polling loop | Single-call in-page **`MutationObserver`** (0 polling loops) |
+| **Screenshots** | Full-page PNG base64 | Compressed JPEG (`quality: 65`) default, ref/selector clipping, `savePath` (0 image tokens) |
+| **MCP Error Signaling** | Plain error text | Proper MCP `isError: true` on missing refs, stale refs, JS exceptions & timeouts |
+| **Cross-Platform & Docker** | macOS-focused (`launch-zen.sh`) | Windows (`launch-zen.ps1`), macOS, Linux, `stdin` close `session.end` zombie-session cleanup, `Dockerfile` |
+| **Testing & CI** | No test files / no CI | **17 automated tests** (unit + DOM + MCP stdio/BiDi mock E2E) · **6/6 CI matrix** (Ubuntu/Windows/macOS × Node 20 & 22) |
+
+---
 
 ## Quick Setup
 
@@ -22,20 +66,11 @@ Built to dramatically cut LLM token and rate-limit consumption during browser au
 ```powershell
 .\launch-zen.ps1
 ```
-or manually:
-```powershell
-& "C:\Program Files\Zen Browser\zen.exe" --remote-debugging-port 9222
-```
 
-**macOS:**
+**macOS / Linux:**
 ```bash
 ./launch-zen.sh
-# or: /Applications/Zen.app/Contents/MacOS/zen --remote-debugging-port 9222
-```
-
-**Linux:**
-```bash
-zen-browser --remote-debugging-port 9222
+# or: zen-browser --remote-debugging-port 9222
 ```
 
 ### 2. Install & Configure MCP Client
@@ -46,72 +81,37 @@ cd zen-mcp
 npm install
 ```
 
-Add to your MCP client config (Claude Code, Antigravity, Cursor, etc.):
+Add to your MCP client config (Claude Code, Cursor, Antigravity, etc.):
 
 ```json
 {
   "mcpServers": {
     "zen-browser": {
       "command": "node",
-      "args": ["C:/path/to/zen-mcp/server.mjs"]
+      "args": ["/absolute/path/to/zen-mcp/server.mjs"]
     }
   }
 }
 ```
 
-## Tools
-
-### Navigation & Tabs
-| Tool | Description |
-|------|-------------|
-| `zen_list_pages` | Compact tab list with real titles and URLs (`query`, `activeOnly`, `limit`) |
-| `zen_select_page` | Switch active tab by `index` or `query` and focus it in Zen |
-| `zen_new_tab` | Open a new tab |
-| `zen_close_tab` | Close a tab by index |
-| `zen_navigate` | Navigate to URL, return title + final URL (optional inline `snapshot: true`) |
-
-### Inspect (Low-Token)
-| Tool | Description |
-|------|-------------|
-| `zen_snapshot` | Compact `@e1` interactive viewport snapshot; supports `diff: true`, `filter`, `viewportOnly`, `maxElements`, `maxChars`, `selector`, `includeShadow` |
-| `zen_screenshot` | JPEG by default (`quality: 65`), supports `ref`/`selector` clip or `savePath` (0 image tokens) |
-| `zen_get_page_text` | Cleaned main content text (`mainOnly: true`), `selector`, `maxChars` cap, and `offset` pagination |
-| `zen_get_form_fields` | Visible form fields with `@e` refs; skips hidden inputs and summarizes long `<select>` elements by default |
-
-### Interact
-| Tool | Description |
-|------|-------------|
-| `zen_click` | Real BiDi pointer click by `ref` or `selector` (reports URL change if navigated) |
-| `zen_fill` | Fill `<input>`, `<textarea>`, or `contenteditable` by `ref` or `selector` (`submit: true` presses Enter) |
-| `zen_select_option` | Select dropdown option by value or text |
-| `zen_check` | Toggle checkbox, radio, or ARIA switch |
-| `zen_press_key` | Keyboard input + modifiers (`ctrl`, `shift`, `alt`, `meta`) |
-| `zen_scroll` | Scroll page or element into view; returns scroll percentage |
-| `zen_batch` | Execute multiple steps in a single turn with optional trailing `compact` or `diff` snapshot |
-| `zen_fill_form` | Batch form helper (alias over `zen_batch`) |
-
-### Utility
-| Tool | Description |
-|------|-------------|
-| `zen_evaluate` | Execute JS expression or statements with bounded output (`maxChars`) and real exception reporting |
-| `zen_wait_for` | Single-call in-page `MutationObserver` wait for `text` or `selector` (`visible` / `attached` / `hidden`) |
-| `zen_wait` | Sleep N ms (max 30000) |
-| `zen_reconnect` | Cleanly reset BiDi session and reconnect |
-
-## Environment Variables
+### Environment Variables
 
 | Variable | Default | Description |
-|----------|---------|-------------|
+|---|---|---|
 | `ZEN_HOST` | `127.0.0.1` | Remote debugging host |
 | `ZEN_DEBUG_PORT` | `9222` | Remote debugging port |
 
-## Testing & Benchmark
+---
+
+## Testing & Verification
 
 ```bash
-npm test        # Unit + full MCP stdio/BiDi mock integration suite
-npm run benchmark  # Compare v1 vs v2 token/char payloads
+npm test            # 17 unit + DOM + MCP stdio/BiDi mock integration tests
+npm run benchmark   # Reproduce v1 vs v2 payload comparison
 ```
+
+---
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).
